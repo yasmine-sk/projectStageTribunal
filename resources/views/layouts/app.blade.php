@@ -27,20 +27,25 @@
                 <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-toggle="collapse" data-bs-target="#navbarNav"></button>
             </div>
             <ul class="nav flex-column">
+                @if(Auth::user()->isAdmin())
                 <li class="nav-item">
-<a class="nav-link {{ Route::is('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
-    <i class="fas fa-tachometer-alt me-2"></i> {{ __('messages.dashboard.title') }}
-</a>
-<a class="nav-link {{ Route::is('admin.employees.*') ? 'active' : '' }}" href="{{ route('admin.employees.index') }}">
-    <i class="fas fa-users me-2"></i> {{ __('messages.employees.title') }}
-</a>
-<a class="nav-link {{ Route::is('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.index') }}">
-    <i class="fas fa-cog me-2"></i> {{ __('messages.settings.title') }}
-</a>
+                    <a class="nav-link {{ Route::is('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
+                        <i class="fas fa-tachometer-alt"></i> {{ __('messages.dashboard.title') }}
+                    </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ Route::is('admin.employees.*') ? 'active' : '' }}" href="{{ route('admin.employees.index') }}">
-                        <i class="fas fa-users"></i> {{ __('messages.sidebar.employees') }}
+                        <i class="fas fa-users"></i> {{ __('messages.employees.title') }}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ Route::is('admin.certificates.*') ? 'active' : '' }}" href="{{ route('admin.certificates.index') }}">
+                        <i class="fas fa-certificate"></i> الشواهد
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ Route::is('admin.requests.*') ? 'active' : '' }}" href="{{ route('admin.requests.index') }}">
+                        <i class="fas fa-file-alt"></i> طلبات الموظفين
                     </a>
                 </li>
                 <li class="nav-item">
@@ -48,6 +53,33 @@
                         <i class="fas fa-cog"></i> {{ __('messages.sidebar.settings') }}
                     </a>
                 </li>
+                @else
+                <li class="nav-item">
+                    <a class="nav-link {{ Route::is('employee.dashboard') ? 'active' : '' }}" href="{{ route('employee.dashboard') }}">
+                        <i class="fas fa-home"></i> لوحة التحكم
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ Route::is('employee.profile') ? 'active' : '' }}" href="{{ route('employee.profile') }}">
+                        <i class="fas fa-user"></i> الملف الشخصي
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ Route::is('employee.certificates') ? 'active' : '' }}" href="{{ route('employee.certificates') }}">
+                        <i class="fas fa-award"></i> شهاداتي
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ Route::is('employee.requests') ? 'active' : '' }}" href="{{ route('employee.requests') }}">
+                        <i class="fas fa-file-alt"></i> طلباتي
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ Route::is('employee.notifications') ? 'active' : '' }}" href="{{ route('employee.notifications') }}">
+                        <i class="fas fa-bell"></i> الإشعارات
+                    </a>
+                </li>
+                @endif
                 <li class="nav-item mt-4">
                     <form action="{{ route('logout') }}" method="POST" class="d-inline">
                         @csrf

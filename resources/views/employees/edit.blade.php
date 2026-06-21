@@ -11,9 +11,56 @@
                     <h5 class="mb-0">تعديل بيانات الموظف</h5>
                 </div>
                 <div class="card-body">
-                    <form action="{{ route('admin.employees.update', $employee) }}" method="POST">
+                    <form action="{{ route('admin.employees.update', $employee) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
+
+                        <div class="border rounded p-3 mb-4 bg-light">
+                            <h6 class="mb-3 text-success">
+                                <i class="fas fa-key"></i> حساب الدخول للموظف
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="email" class="form-label">البريد الإلكتروني</label>
+                                        <input type="email" class="form-control @error('email') is-invalid @enderror"
+                                               id="email" name="email" value="{{ old('email', $employee->user?->email) }}" required>
+                                        @error('email')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="password" class="form-label">كلمة المرور الجديدة</label>
+                                        <input type="text" class="form-control @error('password') is-invalid @enderror"
+                                               id="password" name="password" value="{{ old('password') }}">
+                                        <div class="form-text">اتركها فارغة إذا لم ترغب في تغيير كلمة المرور.</div>
+                                        @error('password')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="photo" class="form-label">صورة الموظف</label>
+                                    <input type="file"
+                                           class="form-control @error('photo') is-invalid @enderror"
+                                           id="photo"
+                                           name="photo"
+                                           accept="image/png,image/jpeg,image/jpg,image/webp">
+                                    <div class="form-text">اتركها فارغة إذا لم ترغب في تغيير الصورة.</div>
+                                    @error('photo')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
 
                         <div class="row">
                             <div class="col-md-6">
@@ -68,7 +115,7 @@
                                 <div class="mb-3">
                                     <label for="date_naissance" class="form-label">تاريخ الازدياد</label>
                                     <input type="date" class="form-control @error('date_naissance') is-invalid @enderror" 
-                                           id="date_naissance" name="date_naissance" value="{{ old('date_naissance', $employee->date_naissance) }}" required>
+                                           id="date_naissance" name="date_naissance" value="{{ old('date_naissance', $employee->date_naissance?->format('Y-m-d')) }}" required>
                                     @error('date_naissance')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -79,7 +126,7 @@
                                 <div class="mb-3">
                                     <label for="date_embauche" class="form-label">تاريخ التوظيف</label>
                                     <input type="date" class="form-control @error('date_embauche') is-invalid @enderror" 
-                                           id="date_embauche" name="date_embauche" value="{{ old('date_embauche', $employee->date_embauche) }}" required>
+                                           id="date_embauche" name="date_embauche" value="{{ old('date_embauche', $employee->date_embauche?->format('Y-m-d')) }}" required>
                                     @error('date_embauche')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror

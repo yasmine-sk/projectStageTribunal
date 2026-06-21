@@ -4,8 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\CertificateType;
 use App\Models\Employee;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class EmployeeController extends Controller
 {
@@ -56,7 +60,16 @@ class EmployeeController extends Controller
             'telephone' => 'nullable|string',
             'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
             'statut_administratif' => 'required|in:مثبت,متدرب,عقد,متقاعد',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:6',
         ]);
+
+        $credentials = [
+            'email' => $validated['email'],
+            'password' => $validated['password'],
+        ];
+
+        unset($validated['email'], $validated['password']);
 
         if ($request->hasFile('photo')) {
             $uploadPath = public_path('images/employees');
@@ -72,7 +85,17 @@ class EmployeeController extends Controller
             $validated['photo'] = $photoName;
         }
 
-        Employee::create($validated);
+        DB::transaction(function () use ($validated, $credentials) {
+            $employee = Employee::create($validated);
+
+            User::create([
+                'name' => $employee->nom_complet,
+                'email' => $credentials['email'],
+                'password' => Hash::make($credentials['password']),
+                'role' => 'employee',
+                'employee_id' => $employee->id,
+            ]);
+        });
 
         return redirect()->route('admin.employees.index')->with('success', 'تم إضافة الموظف بنجاح');
     }
@@ -94,17 +117,64 @@ class EmployeeController extends Controller
             'service' => 'required|string|max:255',
             'grade' => 'required|string|max:255',
             'telephone' => 'nullable|string',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
             'statut_administratif' => 'required|in:مثبت,متدرب,عقد,متقاعد',
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('users', 'email')->ignore($employee->user?->id),
+            ],
+            'password' => 'nullable|string|min:6',
         ]);
 
-        $employee->update($validated);
+        $credentials = [
+            'email' => $validated['email'],
+            'password' => $validated['password'] ?? null,
+        ];
+
+        unset($validated['email'], $validated['password']);
+
+        if ($request->hasFile('photo')) {
+            $uploadPath = public_path('images/employees');
+
+            if (! is_dir($uploadPath)) {
+                mkdir($uploadPath, 0755, true);
+            }
+
+            $photo = $request->file('photo');
+            $photoName = 'employee-' . now()->format('YmdHis') . '-' . uniqid() . '.' . $photo->getClientOriginalExtension();
+
+            $photo->move($uploadPath, $photoName);
+            $validated['photo'] = $photoName;
+        }
+
+        DB::transaction(function () use ($employee, $validated, $credentials) {
+            $employee->update($validated);
+
+            $userData = [
+                'name' => $employee->nom_complet,
+                'email' => $credentials['email'],
+                'role' => 'employee',
+            ];
+
+            if ($credentials['password']) {
+                $userData['password'] = Hash::make($credentials['password']);
+            }
+
+            $employee->user()
+                ->updateOrCreate(['employee_id' => $employee->id], $userData);
+        });
 
         return redirect()->route('admin.employees.index')->with('success', 'تم تحديث الموظف بنجاح');
     }
 
     public function destroy(Employee $employee)
     {
-        $employee->delete();
+        DB::transaction(function () use ($employee) {
+            $employee->user?->delete();
+            $employee->delete();
+        });
+
         return redirect()->route('admin.dashboard')->with('success', 'تم حذف الموظف بنجاح');
     }
 

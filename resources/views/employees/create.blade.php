@@ -31,6 +31,36 @@
                             </div>
                         </div>
 
+                        <div class="border rounded p-3 mb-4 bg-light">
+                            <h6 class="mb-3 text-success">
+                                <i class="fas fa-key"></i> حساب الدخول للموظف
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="email" class="form-label">البريد الإلكتروني</label>
+                                        <input type="email" class="form-control @error('email') is-invalid @enderror"
+                                               id="email" name="email" value="{{ old('email') }}" required>
+                                        @error('email')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="password" class="form-label">كلمة المرور</label>
+                                        <input type="text" class="form-control @error('password') is-invalid @enderror"
+                                               id="password" name="password" value="{{ old('password') }}" required>
+                                        <div class="form-text">سيستعمل الموظف هذا البريد وكلمة المرور لتسجيل الدخول.</div>
+                                        @error('password')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">

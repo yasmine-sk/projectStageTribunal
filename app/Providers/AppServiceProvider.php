@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         if (! in_array($locale, ['ar', 'fr'], true)) {
-            $locale = config('app.locale');
+            $locale = 'ar';
         }
 
         App::setLocale($locale);

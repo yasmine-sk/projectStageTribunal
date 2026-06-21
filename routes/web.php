@@ -1,8 +1,10 @@
 ﻿<?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AdminRequestController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\EmployeePortalController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\SettingsController;
@@ -47,6 +49,13 @@ Route::middleware(['auth', 'admin'])
         Route::get('/certificates', [CertificateController::class, 'index'])
             ->name('certificates.index');
 
+        // Employee requests
+        Route::get('/requests', [AdminRequestController::class, 'index'])
+            ->name('requests.index');
+
+        Route::patch('/requests/{absenceRequest}', [AdminRequestController::class, 'updateStatus'])
+            ->name('requests.update');
+
         // Preview after form submit
         Route::post('/certificates/preview', [CertificateController::class, 'preview'])
             ->name('certificates.preview');
@@ -88,10 +97,32 @@ Route::middleware(['auth', 'admin'])
 */
 Route::middleware(['auth', 'employee'])
     ->prefix('employee')
+    ->name('employee.')
     ->group(function () {
 
-        Route::get('/dashboard', [DashboardController::class, 'employeeIndex'])
-            ->name('employee.dashboard');
+        Route::get('/dashboard', [EmployeePortalController::class, 'dashboard'])
+            ->name('dashboard');
+
+        Route::get('/profile', [EmployeePortalController::class, 'profile'])
+            ->name('profile');
+
+        Route::get('/certificates', [EmployeePortalController::class, 'certificates'])
+            ->name('certificates');
+
+        Route::get('/certificates/{certificate}/print', [EmployeePortalController::class, 'printCertificate'])
+            ->name('certificates.print');
+
+        Route::get('/certificates/{certificate}/download', [EmployeePortalController::class, 'downloadCertificate'])
+            ->name('certificates.download');
+
+        Route::get('/requests', [EmployeePortalController::class, 'requests'])
+            ->name('requests');
+
+        Route::post('/requests', [EmployeePortalController::class, 'storeRequest'])
+            ->name('requests.store');
+
+        Route::get('/notifications', [EmployeePortalController::class, 'notifications'])
+            ->name('notifications');
     });
 
 /*

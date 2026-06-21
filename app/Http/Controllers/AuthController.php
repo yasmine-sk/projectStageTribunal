@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Employee;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,7 +12,9 @@ class AuthController extends Controller
     public function showLoginForm()
     {
         if (Auth::check()) {
-            return redirect()->route('admin.dashboard');
+            return Auth::user()->isAdmin()
+                ? redirect()->route('admin.dashboard')
+                : redirect()->route('employee.dashboard');
         }
         return view('auth.login');
     }
@@ -28,24 +29,14 @@ class AuthController extends Controller
         $login = $request->input('email');
         $password = $request->input('password');
 
-        $admin = User::where('email', $login)->first();
+        $user = User::where('email', $login)->first();
 
-        if ($admin && Hash::check($password, $admin->password)) {
-            Auth::login($admin, $request->filled('remember'));
-            return redirect()->intended(route('admin.dashboard'));
-        }
+        if ($user && Hash::check($password, $user->password)) {
+            Auth::login($user, $request->filled('remember'));
 
-        $employee = Employee::where('matricule', $login)->first();
-
-        if ($employee) {
-            $user = User::where('employee_id', $employee->id)
-                ->where('role', 'employee')
-                ->first();
-
-            if ($user && Hash::check($password, $user->password)) {
-                Auth::login($user, $request->filled('remember'));
-                return redirect()->route('employee.dashboard');
-            }
+            return $user->isAdmin()
+                ? redirect()->intended(route('admin.dashboard'))
+                : redirect()->intended(route('employee.dashboard'));
         }
 
         return back()->with('error', 'بيانات الدخول غير صحيحة');

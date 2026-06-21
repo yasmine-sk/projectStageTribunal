@@ -27,6 +27,7 @@
                             <p><strong>المنصب:</strong> {{ $employee->fonction }}</p>
                             <p><strong>المصلحة:</strong> {{ $employee->service }}</p>
                             <p><strong>السلم:</strong> {{ $employee->grade }}</p>
+                            <p><strong>البريد الإلكتروني:</strong> {{ $employee->user?->email ?? 'غير محدد' }}</p>
                             <p><strong>الحالة:</strong>
                                 <span class="badge" style="background-color: {{
                                     $employee->statut_administratif == 'مثبت' ? '#198754' :

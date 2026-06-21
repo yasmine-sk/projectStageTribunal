@@ -14,7 +14,7 @@ class SetLocale
         $locale = $request->session()->get('locale', config('app.locale'));
 
         if (! in_array($locale, ['ar', 'fr'], true)) {
-            $locale = config('app.locale');
+            $locale = 'ar';
         }
 
         App::setLocale($locale);

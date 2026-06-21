@@ -6,7 +6,6 @@ use App\Models\CertificateType;
 use App\Models\Employee;
 use App\Models\GeneratedCertificate;
 use App\Models\Setting;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class CertificateController extends Controller
@@ -84,21 +83,23 @@ class CertificateController extends Controller
     {
         $html = view('certificates.pdf', compact('certificate'))->render();
 
-        $pdf = Pdf::loadHTML($html)
-                  ->setPaper('a4', 'portrait')
-                  ->setOption('enable_html5_parser', true)
-                  ->setOption('isHtml5ParserEnabled', true);
+        if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
+            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadHTML($html)
+                      ->setPaper('a4', 'portrait')
+                      ->setOption('enable_html5_parser', true)
+                      ->setOption('isHtml5ParserEnabled', true);
 
-        return $pdf->download('Ø´Ù‡Ø§Ø¯Ø©_' . $certificate->employee->matricule . '.pdf');
+            return $pdf->download('certificate_' . $certificate->employee->matricule . '.pdf');
+        }
+
+        return response($html)
+            ->header('Content-Type', 'text/html; charset=UTF-8')
+            ->header('Content-Disposition', 'attachment; filename="certificate_' . $certificate->employee->matricule . '.html"');
     }
 
     public function print(GeneratedCertificate $certificate)
     {
-        $certificateNumber = $certificate->id;
-        $documentDate = $certificate->generated_at ? $certificate->generated_at->format('d/m/Y') : now()->format('d/m/Y');
-        $logoPath = asset('images/logo.webp');
-
-        return view('certificates.document', compact('certificate', 'certificateNumber', 'documentDate', 'logoPath'));
+        return view('certificates.print', compact('certificate'));
     }
 
     public function previewPage(Employee $employee, CertificateType $certificateType)

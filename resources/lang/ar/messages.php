@@ -4,6 +4,10 @@ return [
 
     'system_title' => 'نظام إدارة الشواهد الإدارية',
 
+    'title' => [
+        'dashboard' => 'لوحة التحكم',
+    ],
+
     'locale' => [
         'french' => 'Français',
         'arabic' => 'العربية',
@@ -42,6 +46,10 @@ return [
         'employees' => 'الموظفون',
         'settings' => 'الإعدادات',
         'logout' => 'تسجيل الخروج',
+        'my_profile' => 'الملف الشخصي',
+        'my_certificates' => 'شهاداتي',
+        'my_requests' => 'طلباتي',
+        'notifications' => 'الإشعارات',
     ],
 
     'stats' => [

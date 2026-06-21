@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Artisan;
 
 class RecoverCertificates extends Command
 {
-    protected $signature = 'certificates:recover';
+    protected $signature = 'certificates:recover {--refresh : Update existing certificate content from current templates}';
     protected $description = 'Recreate missing generated_certificates records for all employees and certificate types';
 
     public function handle(): void
@@ -31,18 +31,15 @@ class RecoverCertificates extends Command
         $this->info("Found {$employees->count()} employees and {$types->count()} certificate types.");
 
         $created = 0;
+        $updated = 0;
         $skipped = 0;
+        $refreshExisting = (bool) $this->option('refresh');
 
         foreach ($employees as $employee) {
             foreach ($types as $type) {
-                $exists = GeneratedCertificate::where('employee_id', $employee->id)
+                $certificate = GeneratedCertificate::where('employee_id', $employee->id)
                     ->where('certificate_type_id', $type->id)
-                    ->exists();
-
-                if ($exists) {
-                    $skipped++;
-                    continue;
-                }
+                    ->first();
 
                 $content = '[محتوى وهمي]';
 
@@ -66,6 +63,18 @@ class RecoverCertificates extends Command
                     );
                 }
 
+                if ($certificate) {
+                    if ($refreshExisting) {
+                        $certificate->update(['content' => $content]);
+                        $updated++;
+                        $this->line("Updated: {$employee->nom_complet} / {$type->name}");
+                    } else {
+                        $skipped++;
+                    }
+
+                    continue;
+                }
+
                 GeneratedCertificate::create([
                     'employee_id' => $employee->id,
                     'certificate_type_id' => $type->id,
@@ -79,6 +88,6 @@ class RecoverCertificates extends Command
         }
 
         $this->newLine();
-        $this->info("Done. Created: {$created} | Skipped: {$skipped}");
+        $this->info("Done. Created: {$created} | Updated: {$updated} | Skipped: {$skipped}");
     }
 }

@@ -43,4 +43,9 @@ class Employee extends Model
     {
         return $this->hasMany(AbsenceRequest::class);
     }
+
+    public function user()
+    {
+        return $this->hasOne(User::class);
+    }
 }

@@ -17,7 +17,7 @@
         'certificateType' => $certificateType,
         'certificate' => $certificate,
     'documentDate' => $certificate->formatted_generated_date ?? $documentDate, // استخدام الـ accessor
-        'logoPath' => public_path('images/logo.webp'),
+        'logoPath' => asset('images/logo.webp'),
     ])
 </div>
 @endsection
